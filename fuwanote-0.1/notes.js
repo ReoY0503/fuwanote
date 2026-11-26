@@ -1,4 +1,4 @@
-/* ふわノート：ノート画面 */
+/* Daybook：ノート画面 */
 (function () {
   "use strict";
   var C = window.C, Store = window.Store, $ = C.$, el = C.el, btn = C.btn;
@@ -495,7 +495,7 @@
         rows.forEach(function (r) { if (need[r.id] && r.blob) zip.file("_attachments/" + r.id + "-" + C.safeName(r.name), r.blob); });
         return zip.generateAsync({ type: "blob" });
       });
-    }).then(function (blob) { saveFile("fuwanote-" + C.todayKey() + ".zip", blob); }).catch(function (e) { console.error(e); C.toast("書き出しを準備できませんでした"); });
+    }).then(function (blob) { saveFile("daybook-" + C.todayKey() + ".zip", blob); }).catch(function (e) { console.error(e); C.toast("書き出しを準備できませんでした"); });
   }
   $("nb-export-all").addEventListener("click", exportAll);
 

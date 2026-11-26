@@ -1,4 +1,4 @@
-/* ふわノート：ホーム（ダッシュボード）と付箋 */
+/* Daybook：ホーム（ダッシュボード）と付箋 */
 (function () {
   "use strict";
   var C = window.C, Store = window.Store, $ = C.$, el = C.el, btn = C.btn;

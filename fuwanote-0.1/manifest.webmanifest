@@ -1,6 +1,6 @@
 {
-  "name": "ふわノート",
-  "short_name": "ふわノート",
+  "name": "Daybook",
+  "short_name": "Daybook",
   "description": "ノートとやることを、PC とスマホで。",
   "lang": "ja",
   "start_url": "./#dash",

@@ -1,4 +1,4 @@
-/* ふわノート：共通の道具（日付・タグ・Markdown 表示・ノートの保存） */
+/* Daybook：共通の道具（日付・タグ・Markdown 表示・ノートの保存） */
 (function () {
   "use strict";
   var Store = window.Store;

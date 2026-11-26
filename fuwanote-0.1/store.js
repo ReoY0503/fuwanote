@@ -1,4 +1,4 @@
-/* ふわノート：端末内の保存（IndexedDB）
+/* Daybook：端末内の保存（IndexedDB）
    notes: {id,title,body,tags,links,folder,pinned,daily,by,created_at,updated_at,deleted,synced_upd,file_id}
    hist:  {id,note_id,title,body,at}
    files: {id,name,type,blob,created_at,file_id}

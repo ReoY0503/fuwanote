@@ -1,4 +1,4 @@
-/* ふわノート：画面の切り替え・設定・起動 */
+/* Daybook：画面の切り替え・設定・起動 */
 (function () {
   "use strict";
   var C = window.C, Store = window.Store, $ = C.$;
@@ -87,7 +87,7 @@
         var st = w.document.createElement("style");
         st.textContent = "html,body{margin:0;height:100%;background:" + getComputedStyle(document.body).backgroundColor + "}iframe{border:0;width:100%;height:100%;display:block}";
         w.document.head.appendChild(st);
-        w.document.title = "ふわノート 付箋";
+        w.document.title = "Daybook 付箋";
         var f = w.document.createElement("iframe");
         f.src = url; f.title = "付箋";
         w.document.body.appendChild(f);

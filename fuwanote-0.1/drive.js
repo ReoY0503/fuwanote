@@ -1,7 +1,7 @@
-/* ふわノート：Google ドライブ同期と Google カレンダー（任意）
+/* Daybook：Google ドライブ同期と Google カレンダー（任意）
    - ログインは Google Identity Services（トークン方式）
    - 権限は drive.file（このアプリが作ったファイルだけ）と、任意で calendar.readonly
-   - ドライブの「ふわノート」フォルダに、ノート 1 件 = .md 1 ファイルで保存
+   - ドライブの「Daybook」フォルダに、ノート 1 件 = .md 1 ファイルで保存
    - appProperties: nid（ノート ID）, upd（更新日時）, del（削除済みなら "1"）, aid（画像の ID） */
 (function () {
   "use strict";
@@ -11,7 +11,7 @@
   var CAL = "https://www.googleapis.com/calendar/v3";
   var S_DRIVE = "https://www.googleapis.com/auth/drive.file";
   var S_CAL = "https://www.googleapis.com/auth/calendar.readonly";
-  var FOLDER_NAME = "ふわノート";
+  var FOLDER_NAME = "Daybook";
 
   var G = {
     clientId: "", wantCal: false, connected: false,

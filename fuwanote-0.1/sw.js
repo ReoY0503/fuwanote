@@ -1,5 +1,5 @@
-/* ふわノート：オフラインで開けるようにする */
-var VERSION = "fuwanote-v0.1.0";
+/* Daybook：オフラインで開けるようにする */
+var VERSION = "daybook-v0.1.1";
 var CORE = ["./", "index.html", "styles.css", "store.js", "core.js", "notes.js", "dash.js", "drive.js", "app.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
   "lib/marked.min.js", "lib/purify.min.js", "lib/highlight.min.js", "lib/jszip.min.js"];
@@ -8,7 +8,7 @@ self.addEventListener("install", function (e) {
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== VERSION && k.indexOf("fuwanote-") === 0; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== VERSION && k !== VERSION + "-fonts" && (k.indexOf("fuwanote-") === 0 || k.indexOf("daybook-") === 0); }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener("fetch", function (e) {
