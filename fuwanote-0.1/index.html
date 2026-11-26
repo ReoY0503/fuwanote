@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="pastel">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ふわノート</title>
+<meta name="theme-color" content="#FFF6EF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="font-link" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>
+  /* 画面のちらつきを防ぐため、テーマだけ先に当てる */
+  try {
+    var t = localStorage.getItem("fn-theme"); if (t) document.documentElement.setAttribute("data-theme", t);
+    var d = localStorage.getItem("fn-dark"); if (d) document.documentElement.setAttribute("data-dark", d);
+    if (location.hash.indexOf("#sticky") === 0) document.documentElement.classList.add("is-sticky");
+  } catch (e) {}
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mascot" viewBox="0 0 64 64">
+    <line x1="32" y1="4" x2="32" y2="14" stroke="#B8A7FF" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="32" cy="5" r="5" fill="#FF8FAB"/>
+    <rect x="8" y="14" width="48" height="40" rx="16" fill="#B8A7FF"/>
+    <rect x="15" y="22" width="34" height="22" rx="10" fill="#FFFFFF"/>
+    <circle cx="25" cy="33" r="4" fill="#3B3350"/>
+    <circle cx="39" cy="33" r="4" fill="#3B3350"/>
+    <circle cx="19" cy="40" r="3" fill="#FFB3C6"/>
+    <circle cx="45" cy="40" r="3" fill="#FFB3C6"/>
+    <rect x="20" y="54" width="24" height="6" rx="3" fill="#9C88F0"/>
+  </symbol>
+</svg>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#dash" aria-label="ふわノート ホーム"><svg class="brand-mark" width="30" height="30" aria-hidden="true"><use href="#mascot"/></svg><span class="brand-name">ふわノート</span></a>
+  <nav class="tabs" aria-label="画面の切り替え">
+    <a class="tab" href="#dash" data-view="dash"><span class="tab-ic" aria-hidden="true">⌂</span><span>ホーム</span></a>
+    <a class="tab" href="#notes" data-view="notes"><span class="tab-ic" aria-hidden="true">✎</span><span>ノート</span></a>
+    <a class="tab" href="#settings" data-view="settings"><span class="tab-ic" aria-hidden="true">⚙</span><span>設定</span></a>
+  </nav>
+  <span class="spacer"></span>
+  <button type="button" class="sync-chip" id="sync-chip" title="同期の状態">端末内に保存</button>
+  <button type="button" class="btn" id="btn-sticky" title="小さな付箋で開く">付箋</button>
+</header>
+
+<main id="main">
+  <!-- ホーム（ダッシュボード） -->
+  <section class="view" id="view-dash" hidden>
+    <div class="dash">
+      <div class="hello">
+        <svg class="mascot" width="64" height="64" aria-hidden="true"><use href="#mascot"/></svg>
+        <div class="hello-text">
+          <p class="greet" id="greet">こんにちは</p>
+          <h1 class="bubble" id="headline">今日もいい日に</h1>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="cols" id="dash-cols">
+        <div class="col">
+          <section class="card c-todo">
+            <div class="card-head"><h2>今日のやること</h2><button type="button" class="link-btn" id="open-daily">今日のノートを開く</button></div>
+            <ul class="tasks" id="today-tasks"></ul>
+            <form class="add-row" id="add-task"><input id="add-task-input" placeholder="やることを追加して Enter" autocomplete="off" aria-label="やることを追加"><button type="submit" class="btn primary">追加</button></form>
+          </section>
+          <section class="card c-cal" id="card-cal">
+            <div class="card-head"><h2>今日の予定</h2><span class="small" id="cal-note"></span></div>
+            <ul class="events" id="events"></ul>
+          </section>
+        </div>
+        <div class="col">
+          <section class="card c-open">
+            <div class="card-head"><h2>まだ終わっていないこと</h2><span class="small" id="open-count"></span></div>
+            <div class="open-groups" id="open-tasks"></div>
+          </section>
+        </div>
+        <div class="col">
+          <section class="card c-scratch">
+            <div class="card-head"><h2>なぐり書き</h2><span class="small" id="scratch-saved"></span></div>
+            <textarea class="scratch" id="dash-scratch" placeholder="思いついたことを、とりあえずここへ。自動で保存されます。" aria-label="なぐり書き"></textarea>
+          </section>
+          <section class="card c-pin">
+            <div class="card-head"><h2>★ ピン留め</h2></div>
+            <ul class="mini-list" id="pins"></ul>
+          </section>
+          <section class="card c-recent">
+            <div class="card-head"><h2>最近のノート</h2></div>
+            <ul class="mini-list" id="recent"></ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ノート -->
+  <section class="view" id="view-notes" hidden>
+    <div class="nb-app" id="nb-app">
+      <aside class="nb-nav" id="nb-nav" aria-label="ノートの整理">
+        <div class="nb-nav-head"><h2 class="nb-h">ノート</h2><button type="button" class="nb-icon nb-nav-close" id="nb-nav-close" aria-label="閉じる">✕</button></div>
+        <div class="nb-nav-sec">
+          <button type="button" class="nb-navitem" data-view="all">すべてのノート<span class="nb-count" id="nb-c-all"></span></button>
+          <button type="button" class="nb-navitem" data-view="pinned">★ ピン留め<span class="nb-count" id="nb-c-pinned"></span></button>
+        </div>
+        <details class="nb-nav-sec" open><summary>カレンダー</summary><div class="nb-cal" id="nb-cal"></div></details>
+        <details class="nb-nav-sec" open><summary>フォルダ</summary><div id="nb-folders"></div></details>
+        <details class="nb-nav-sec" open><summary>タグ</summary><div class="nb-tags" id="nb-tags"></div></details>
+        <div class="nb-nav-foot">
+          <button type="button" class="btn" id="nb-export-all">すべて書き出し（.zip）</button>
+          <p class="small">フォルダ「テンプレート」に入れたノートは、新規作成のテンプレートになります。</p>
+        </div>
+      </aside>
+      <section class="nb-listpane" aria-label="ノート一覧">
+        <div class="nb-list-head">
+          <button type="button" class="nb-icon nb-nav-open" id="nb-nav-open" aria-label="フォルダ・カレンダー・タグ">☰</button>
+          <span class="nb-list-title" id="nb-list-title">すべてのノート</span>
+        </div>
+        <div class="nb-actions">
+          <button type="button" class="btn primary" id="nb-btn-today">今日のノート</button>
+          <div class="nb-newwrap"><button type="button" class="btn" id="nb-btn-new" aria-haspopup="menu">＋ 新規 ▾</button><div class="nb-menu" id="nb-new-menu" role="menu" hidden></div></div>
+        </div>
+        <input class="nb-search" id="nb-search" type="search" placeholder="検索（Ctrl+K）" aria-label="ノートを検索">
+        <ul class="nb-list" id="nb-list"></ul>
+        <p class="small" id="nb-status">読み込み中…</p>
+      </section>
+      <div class="nb-editor" id="nb-editor">
+        <div class="nb-empty-ed" id="nb-empty-ed">一覧からノートを選ぶか、「今日のノート」「＋ 新規」から書き始めてください。<br>書いた内容はこの端末に自動で保存されます。</div>
+        <div class="nb-ed" id="nb-ed" hidden>
+          <div class="nb-ed-bar">
+            <button type="button" class="btn nb-back" id="nb-btn-back">← 一覧</button>
+            <button type="button" class="nb-icon" id="nb-btn-pin" aria-pressed="false" title="ピン留め" aria-label="ピン留め">☆</button>
+            <label class="nb-folder">フォルダ<input id="nb-folder" list="nb-folder-list" placeholder="なし" autocomplete="off"></label>
+            <datalist id="nb-folder-list"></datalist>
+            <span class="nb-saved" id="nb-saved"></span>
+            <span class="spacer"></span>
+            <div class="seg" role="group" aria-label="表示の切り替え"><button type="button" data-mode="edit">編集</button><button type="button" data-mode="split">分割</button><button type="button" data-mode="preview">表示</button></div>
+            <div class="nb-newwrap"><button type="button" class="btn" id="nb-btn-more" aria-haspopup="menu" aria-label="その他">…</button><div class="nb-menu nb-menu-right" id="nb-more-menu" role="menu" hidden>
+              <button type="button" data-act="md">.md で書き出し</button>
+              <button type="button" data-act="copy">Markdown をコピー</button>
+              <button type="button" data-act="hist">変更履歴</button>
+              <button type="button" data-act="del" class="nb-danger" id="nb-del">削除</button>
+            </div></div>
+          </div>
+          <input class="nb-ed-title" id="nb-ed-title" placeholder="タイトル" aria-label="タイトル" maxlength="120">
+          <div class="nb-toolbar" id="nb-toolbar" role="toolbar" aria-label="書式">
+            <button type="button" data-fmt="h" title="見出し">H</button>
+            <button type="button" data-fmt="b" title="太字（Ctrl+B）"><b>B</b></button>
+            <button type="button" data-fmt="i" title="斜体（Ctrl+I）"><i>I</i></button>
+            <button type="button" data-fmt="s" title="取り消し線"><s>S</s></button>
+            <span class="nb-sep"></span>
+            <button type="button" data-fmt="ul" title="箇条書き">・</button>
+            <button type="button" data-fmt="ol" title="番号付き">1.</button>
+            <button type="button" data-fmt="task" title="チェックボックス">☐</button>
+            <button type="button" data-fmt="quote" title="引用">❝</button>
+            <button type="button" data-fmt="callout" title="コールアウト">!</button>
+            <span class="nb-sep"></span>
+            <button type="button" data-fmt="wl" title="ノートへのリンク">[[ ]]</button>
+            <button type="button" data-fmt="link" title="URL リンク">URL</button>
+            <button type="button" data-fmt="code" title="コード">&lt;/&gt;</button>
+            <button type="button" data-fmt="table" title="表">表</button>
+            <button type="button" data-fmt="hr" title="区切り線">―</button>
+            <button type="button" data-fmt="img" title="画像（貼り付け・ドラッグでも追加できます）">画像</button>
+          </div>
+          <input type="file" id="nb-file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+          <div class="nb-panes nb-m-edit" id="nb-panes">
+            <textarea class="nb-ed-body" id="nb-ed-body" aria-label="本文" placeholder="ここに書く。&#10;# 見出し　- [ ] やること　[[ノート名]] でリンク　#タグ　画像は貼り付けやドラッグで"></textarea>
+            <div class="nb-preview" id="nb-ed-preview"></div>
+          </div>
+          <div class="nb-backlinks" id="nb-backlinks" hidden><h3>このノートへのリンク</h3><ul id="nb-backlinks-list"></ul></div>
+        </div>
+        <aside class="nb-side" id="nb-side" hidden>
+          <div class="nb-side-head"><strong id="nb-side-title">変更履歴</strong><button type="button" class="nb-icon" id="nb-side-close" aria-label="閉じる">✕</button></div>
+          <div class="nb-side-body" id="nb-side-body"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 設定 -->
+  <section class="view" id="view-settings" hidden>
+    <div class="settings">
+      <section class="card">
+        <div class="card-head"><h2>あなたの名前</h2></div>
+        <form class="add-row" id="name-form"><input id="name-input" placeholder="例：山﨑" maxlength="20" aria-label="名前"><button type="submit" class="btn primary">保存</button></form>
+        <p class="small">ホームのあいさつに使います（「おはよう、〇〇さん」）。</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>見た目</h2></div>
+        <div class="theme-grid" id="theme-grid">
+          <button type="button" class="theme-pick" data-theme-pick="pastel"><span class="sw sw-pastel"><i></i><i></i><i></i></span><strong>ふわふわパステル</strong><span class="small">丸くてやわらかい</span></button>
+          <button type="button" class="theme-pick" data-theme-pick="simple"><span class="sw sw-simple"><i></i><i></i><i></i></span><strong>シンプル</strong><span class="small">すっきり、文字中心</span></button>
+          <button type="button" class="theme-pick" data-theme-pick="board"><span class="sw sw-board"><i></i><i></i><i></i></span><strong>付箋ボード</strong><span class="small">コルクに付箋と手書き風</span></button>
+          <button type="button" class="theme-pick" data-theme-pick="quest"><span class="sw sw-quest"><i></i><i></i><i></i></span><strong>ドットクエスト</strong><span class="small">レトロゲーム風</span></button>
+        </div>
+        <div class="row" id="dark-row">
+          <span>明るさ</span>
+          <div class="seg" id="dark-seg"><button type="button" data-dark="">端末に合わせる</button><button type="button" data-dark="light">ライト</button><button type="button" data-dark="dark">ダーク</button></div>
+        </div>
+        <p class="small">ダークはパステルとシンプルで使えます。</p>
+      </section>
+      <section class="card" id="sync-card">
+        <div class="card-head"><h2>Google ドライブで同期</h2><span class="small" id="sync-state"></span></div>
+        <p>ノートを自分の Google ドライブの「ふわノート」フォルダに .md ファイルとして保存し、PC とスマホで同じノートを使えるようにします。</p>
+        <label class="field">Google の OAuth クライアント ID<input id="client-id" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
+        <label class="check"><input type="checkbox" id="want-cal"> Google カレンダーの今日の予定もホームに出す（読み取りのみ）</label>
+        <div class="row wrap">
+          <button type="button" class="btn primary" id="btn-connect">Google に接続</button>
+          <button type="button" class="btn" id="btn-sync-now" hidden>今すぐ同期</button>
+          <button type="button" class="btn" id="btn-disconnect" hidden>接続を解除</button>
+        </div>
+        <p class="small" id="sync-detail"></p>
+        <details class="help"><summary>クライアント ID の作り方</summary>
+          <ol>
+            <li>Google Cloud コンソールでプロジェクトを作る</li>
+            <li>「API とサービス」→「ライブラリ」で <b>Google Drive API</b>（予定も出すなら <b>Google Calendar API</b>）を有効にする</li>
+            <li>「OAuth 同意画面」を作り、テストユーザーに自分の Google アカウントを追加する</li>
+            <li>「認証情報」→「OAuth クライアント ID」→ 種類「ウェブ アプリケーション」。<b>承認済みの JavaScript 生成元</b>にこのアプリの URL（例：https://〇〇.github.io）を入れる</li>
+            <li>表示されたクライアント ID を上の欄に貼り付けて「Google に接続」</li>
+          </ol>
+          <p class="small">このアプリが作ったファイルだけを読み書きする権限（drive.file）しか使いません。ドライブの他のファイルは見えません。</p>
+        </details>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>付箋</h2></div>
+        <label class="check"><input type="checkbox" id="sticky-top" checked> いつも手前に表示する（PC の Chrome / Edge）</label>
+        <p class="small">オフにすると、ふつうのウィンドウで開きます（他の画面の後ろに回せます）。スマホではこの画面のまま付箋の表示に切り替わります。</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>データ</h2></div>
+        <div class="row wrap">
+          <button type="button" class="btn" id="btn-export">すべて書き出し（.zip）</button>
+          <label class="btn file-btn">.md / .zip を読み込む<input type="file" id="import-file" accept=".md,.markdown,.txt,.zip" multiple hidden></label>
+          <button type="button" class="btn danger" id="btn-wipe">この端末のデータを消す</button>
+        </div>
+        <p class="small" id="storage-info"></p>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>アプリとして使う</h2></div>
+        <p class="small" id="install-note">Chrome / Edge のアドレスバー右の「インストール」、Android は「ホーム画面に追加」で、アプリとして開けます。オフラインでも使えます。</p>
+        <button type="button" class="btn primary" id="btn-install" hidden>この端末にインストール</button>
+        <p class="small">ふわノート 試用版 0.1</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- 付箋（#sticky で開いたとき） -->
+  <section class="view" id="view-sticky" hidden>
+    <div class="sticky">
+      <div class="st-head">
+        <div class="st-tabs" role="tablist">
+          <button type="button" role="tab" data-st="todo">やること</button>
+          <button type="button" role="tab" data-st="scratch">なぐり書き</button>
+          <button type="button" role="tab" data-st="pin">★ピン</button>
+        </div>
+        <a class="st-open" href="#dash" id="st-open" title="アプリで開く">↗</a>
+      </div>
+      <div class="st-body" id="st-todo">
+        <ul class="tasks" id="st-tasks"></ul>
+        <form class="add-row" id="st-add"><input id="st-add-input" placeholder="やることを追加" autocomplete="off" aria-label="やることを追加"></form>
+      </div>
+      <div class="st-body" id="st-scratch" hidden>
+        <textarea class="scratch" id="st-scratch-ta" placeholder="ひたすら書く。自動で保存されます。" aria-label="なぐり書き"></textarea>
+        <span class="small" id="st-scratch-saved"></span>
+      </div>
+      <div class="st-body" id="st-pin" hidden><ul class="mini-list" id="st-pins"></ul></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="lib/marked.min.js"></script>
+<script src="lib/purify.min.js"></script>
+<script src="store.js"></script>
+<script src="core.js"></script>
+<script src="notes.js"></script>
+<script src="dash.js"></script>
+<script src="drive.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
